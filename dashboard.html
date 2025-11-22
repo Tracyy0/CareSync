@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CareSync</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-nav">
+        <div class="nav-container">
+            <h2>🏥 CareSync</h2>
+            <div class="user-menu">
+                <span id="userName">Sarah Johnson</span>
+                <div class="user-avatar">SJ</div>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Welcome back, <span id="welcomeName">Sarah</span>! 👋</h1>
+            <p class="welcome-subtitle">Manage your loved one's care from here</p>
+            
+            <!-- Patient Profile - Empty State or Filled -->
+            <div id="patientProfileSection">
+                <!-- Empty state when no patient added -->
+                <div id="emptyPatientState" class="empty-state">
+                    <div class="empty-state-icon">👤</div>
+                    <h3>No Patient Profile Yet</h3>
+                    <p>Start by adding a patient profile to begin coordinating care</p>
+                    <button class="btn btn-primary" onclick="showAddPatientForm()">+ Add Patient Profile</button>
+                </div>
+
+                <!-- Patient Info - Shows when patient is added -->
+                <div id="patientInfo" class="patient-info" style="display: none;">
+                    <div class="patient-avatar" id="patientAvatar">?</div>
+                    <div class="patient-details">
+                        <h3 id="patientName">-</h3>
+                        <p id="patientBasicInfo">-</p>
+                        <p id="patientEmergency">-</p>
+                    </div>
+                    <button class="btn-edit" onclick="editPatient()">✏️ Edit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid" id="mainDashboard" style="display: none;">
+            <!-- Appointments Section -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>📅 Upcoming Appointments</h3>
+                    <button class="btn-add" onclick="showAddAppointmentForm()">+ Add</button>
+                </div>
+                
+                <div id="appointmentsList">
+                    <!-- Empty state -->
+                    <div class="empty-state-small">
+                        <p>No appointments yet. Click "+ Add" to create one.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medications Section -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3>💊 Medications</h3>
+                    <button class="btn-add" onclick="showAddMedicationForm()">+ Add</button>
+                </div>
+                
+                <div id="medicationsList">
+                    <!-- Empty state -->
+                    <div class="empty-state-small">
+                        <p>No medications yet. Click "+ Add" to create one.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Care Tasks Section -->
+            <div class="dashboard-section tasks-section">
+                <div class="section-header">
+                    <h3>✅ Care Tasks</h3>
+                    <button class="btn-add" onclick="showAddTaskForm()">+ Add</button>
+                </div>
+                
+                <div id="tasksList">
+                    <!-- Empty state -->
+                    <div class="empty-state-small">
+                        <p>No tasks yet. Click "+ Add" to create one.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Add Patient -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePatientModal()">&times;</span>
+            <h2 id="patientModalTitle">Add Patient Profile</h2>
+            <form id="patientForm" onsubmit="return savePatient(event)">
+                <div class="form-group">
+                    <label>Patient Name *</label>
+                    <input type="text" id="patientNameInput" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Age *</label>
+                        <input type="number" id="patientAge" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="patientGender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Primary Condition</label>
+                    <input type="text" id="patientCondition" placeholder="e.g., Diabetes, Heart Disease">
+                </div>
+                <div class="form-group">
+                    <label>Emergency Contact</label>
+                    <input type="text" id="patientEmergencyContact" placeholder="e.g., Dr. Smith (555-0123)">
+                </div>
+                <button type="submit" class="submit-btn">Save Patient</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Add/Edit Appointment -->
+    <div id="appointmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAppointmentModal()">&times;</span>
+            <h2 id="appointmentModalTitle">Add Appointment</h2>
+            <form id="appointmentForm" onsubmit="return saveAppointment(event)">
+                <input type="hidden" id="appointmentId">
+                <div class="form-group">
+                    <label>Appointment Type *</label>
+                    <input type="text" id="appointmentType" placeholder="e.g., Cardiology Check-up" required>
+                </div>
+                <div class="form-group">
+                    <label>Doctor/Facility *</label>
+                    <input type="text" id="appointmentDoctor" placeholder="e.g., Dr. Smith" required>
+                </div>
+                <div class="form-group">
+                    <label>Location *</label>
+                    <input type="text" id="appointmentLocation" placeholder="e.g., St. Mary's Hospital" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="appointmentDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time *</label>
+                        <input type="time" id="appointmentTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Assigned To *</label>
+                    <input type="text" id="appointmentAssigned" placeholder="e.g., Sarah" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="appointmentStatus">
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Save Appointment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Add/Edit Medication -->
+    <div id="medicationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeMedicationModal()">&times;</span>
+            <h2 id="medicationModalTitle">Add Medication</h2>
+            <form id="medicationForm" onsubmit="return saveMedication(event)">
+                <input type="hidden" id="medicationId">
+                <div class="form-group">
+                    <label>Medication Name *</label>
+                    <input type="text" id="medicationName" placeholder="e.g., Metformin" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dosage *</label>
+                        <input type="text" id="medicationDosage" placeholder="e.g., 500mg" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Frequency *</label>
+                        <select id="medicationFrequency" required>
+                            <option value="">Select Frequency</option>
+                            <option value="Once daily">Once daily</option>
+                            <option value="Twice daily">Twice daily</option>
+                            <option value="Three times daily">Three times daily</option>
+                            <option value="As needed">As needed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Time(s) *</label>
+                    <input type="text" id="medicationTime" placeholder="e.g., 8:00 AM, 8:00 PM" required>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="medicationRefill">
+                        Refill Needed
+                    </label>
+                </div>
+                <button type="submit" class="submit-btn">Save Medication</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Add/Edit Task -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTaskModal()">&times;</span>
+            <h2 id="taskModalTitle">Add Care Task</h2>
+            <form id="taskForm" onsubmit="return saveTask(event)">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label>Task Title *</label>
+                    <input type="text" id="taskTitle" placeholder="e.g., Morning walk" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="taskDescription" rows="3" placeholder="e.g., 15-minute walk around the neighborhood"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Assigned To *</label>
+                        <input type="text" id="taskAssigned" placeholder="e.g., Sarah" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="taskPriority">
+                            <option value="normal">Normal</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="taskDueDate">
+                </div>
+                <button type="submit" class="submit-btn">Save Task</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
